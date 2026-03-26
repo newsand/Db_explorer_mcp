@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 
-class ExplorerQueries:
-    """Centralized SQL for database exploration tools."""
+class CatalogQueries:
+    """Centralized readonly SQL templates for Postgres catalog introspection.
+
+    Keeping catalog queries isolated here makes `DatabaseExplorer` focused on
+    tool behavior and response shaping while this module owns catalog SQL text.
+    """
 
     list_schemas = """
         SELECT nspname
