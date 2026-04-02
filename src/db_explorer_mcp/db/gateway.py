@@ -48,11 +48,10 @@ class PostgresGateway:
 
     def _begin_readonly_transaction(self, p_connection: psycopg.Connection[Any], *, p_timeout_ms: int) -> None:
         p_connection.execute("BEGIN READ ONLY")
-        p_connection.execute("SET LOCAL statement_timeout = %s", (p_timeout_ms,))
-        p_connection.execute("SET LOCAL lock_timeout = %s", (self._config.lock_timeout_ms,))
+        p_connection.execute(f"SET LOCAL statement_timeout = {int(p_timeout_ms)}")
+        p_connection.execute(f"SET LOCAL lock_timeout = {int(self._config.lock_timeout_ms)}")
         p_connection.execute(
-            "SET LOCAL idle_in_transaction_session_timeout = %s",
-            (self._config.idle_in_transaction_session_timeout_ms,),
+            f"SET LOCAL idle_in_transaction_session_timeout = {int(self._config.idle_in_transaction_session_timeout_ms)}",
         )
 
     def _resolve_timeout_ms(self, p_timeout_ms: int | None) -> int:

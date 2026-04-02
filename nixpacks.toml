@@ -1,0 +1,15 @@
+[variables]
+PYTHONUNBUFFERED = "1"
+DB_EXPLORER_MCP_TRANSPORT = "streamable-http"
+DB_EXPLORER_MCP_HOST = "0.0.0.0"
+DB_EXPLORER_MCP_PORT = "8000"
+DB_EXPLORER_MCP_PATH = "/mcp"
+
+[phases.setup]
+nixPkgs = ["python312", "curl"]
+
+[phases.install]
+cmds = ["curl -LsSf https://astral.sh/uv/install.sh | sh", "export PATH=$HOME/.local/bin:$PATH && uv sync --frozen --no-dev"]
+
+[start]
+cmd = "export PATH=$HOME/.local/bin:$PATH && uv run python -c \"from db_explorer_mcp.server import run_http_server; run_http_server()\""

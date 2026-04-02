@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -22,7 +24,7 @@ class RunSelectResponse(BaseModel):
     """Response schema for a SELECT query."""
 
     columns: list[ColumnSpec]
-    rows: list[list[object]]
+    rows: list[list[Any]]
     row_count: int
     truncated: bool
 
@@ -38,7 +40,7 @@ class ExplainQueryRequest(BaseModel):
 class ExplainQueryResponse(BaseModel):
     """Response schema for query explain results."""
 
-    plan_json: object
+    plan_json: Any
     summary: str
 
 

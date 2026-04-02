@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from fastmcp import FastMCP
 
 from db_explorer_mcp.config import AppConfig
@@ -26,13 +28,12 @@ from db_explorer_mcp.schemas.query import (
 )
 
 
-def run_server() -> None:
-    """Start the DB Explorer MCP server over STDIO."""
-    config = AppConfig()
-    db_gateway = PostgresGateway(config)
+def create_mcp_server(p_config: AppConfig) -> FastMCP:
+    """Create and configure the MCP server with all DB Explorer tools."""
+    db_gateway = PostgresGateway(p_config)
     sql_safety = SqlSafety()
     database_explorer = DatabaseExplorer(
-        p_config=config,
+        p_config=p_config,
         p_db_gateway=db_gateway,
         p_sql_safety=sql_safety,
     )
@@ -86,5 +87,33 @@ def run_server() -> None:
         """Summarize referenced tables and filters for a read-only query."""
         return database_explorer.explain_query_intent(p_sql=p_request.sql)
 
-    mcp.run()
+    return mcp
+
+
+
+def run_server(p_stdio_mode: bool = False) -> None:
+    """Start the DB Explorer MCP server.
+
+    Default transport is streamable HTTP. Pass p_stdio_mode=True to run as STDIO process.
+    """
+    config = AppConfig()
+    mcp = create_mcp_server(config)
+    if p_stdio_mode:
+        mcp.run(transport="stdio")
+        return
+
+    config.mcp_transport = "streamable-http"
+    port = int(os.getenv("PORT", str(config.mcp_port)))
+    mcp.run(
+        transport="streamable-http",
+        host=config.mcp_host,
+        port=port,
+        path=config.mcp_path,
+    )
+
+
+def run_http_server() -> None:
+    """Start the DB Explorer MCP server in streamable HTTP mode."""
+    run_server(p_stdio_mode=False)
+
 

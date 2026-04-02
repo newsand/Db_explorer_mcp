@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import sqlparse
@@ -14,6 +15,20 @@ class SafeSql:
 
 class SqlSafetyError(ValueError):
     """Raised when SQL fails read-only safety checks."""
+
+
+_FORBIDDEN_FUNCTIONS = {
+    "dblink_connect",
+    "dblink_exec",
+    "lo_export",
+    "lo_import",
+    "pg_advisory_lock",
+    "pg_cancel_backend",
+    "pg_read_file",
+    "pg_sleep",
+    "pg_terminate_backend",
+    "pg_write_file",
+}
 
 
 class SqlSafety:
@@ -81,6 +96,10 @@ class SqlSafety:
         for token in self._keyword_tokens(lowered):
             if token in self._denied_tokens:
                 raise SqlSafetyError(f"Denied SQL keyword: {token}")
+
+        for fn in _FORBIDDEN_FUNCTIONS:
+            if re.search(rf"\b{re.escape(fn)}\s*\(", lowered):
+                raise SqlSafetyError(f"Forbidden function call: {fn}")
 
         return SafeSql(sql=normalized)
 
