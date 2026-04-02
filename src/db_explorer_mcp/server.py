@@ -90,24 +90,15 @@ def create_mcp_server(p_config: AppConfig) -> FastMCP:
     return mcp
 
 
-def _is_env_true(p_value: str | None) -> bool:
-    """Parse a boolean-like environment variable into a Python boolean."""
-    if p_value is None:
-        return False
-    normalized = p_value.strip().lower()
-    return normalized in {"1", "true", "yes", "y", "on"}
 
-
-def run_server(p_stdio_mode: bool | None = None) -> None:
+def run_server(p_stdio_mode: bool = False) -> None:
     """Start the DB Explorer MCP server.
 
-    By default it runs over HTTP/SSE (streamable HTTP). When `STDIO_MODE` is enabled,
-    it runs as a STDIO process for local MCP clients.
+    Default transport is streamable HTTP. Pass p_stdio_mode=True to run as STDIO process.
     """
     config = AppConfig()
-    stdio_mode = _is_env_true(os.getenv("STDIO_MODE")) if p_stdio_mode is None else p_stdio_mode
     mcp = create_mcp_server(config)
-    if stdio_mode:
+    if p_stdio_mode:
         mcp.run(transport="stdio")
         return
 

@@ -76,12 +76,11 @@ Use `clients/http-local.json`:
 
 ## Run: STDIO local
 
-The agent spawns the server as a subprocess and communicates over stdin/stdout. No port needed.
+The agent spawns the server as a subprocess and communicates over stdin/stdout. No port needed. Use the `--stdio` flag to activate this mode.
 
 ```bash
 export POSTGRES_DSN='postgresql://readonly_user:readonly_password@localhost:5432/mydatabase'
-export STDIO_MODE=true
-uv run db-explorer-mcp
+uv run db-explorer-mcp --stdio
 ```
 
 ### Client config
@@ -93,10 +92,9 @@ Use `clients/stdio-local.json` — the agent handles the process lifecycle:
   "mcpServers": {
     "db-explorer": {
       "command": "uv",
-      "args": ["run", "db-explorer-mcp"],
+      "args": ["run", "db-explorer-mcp", "--stdio"],
       "env": {
-        "POSTGRES_DSN": "postgresql://readonly_user:readonly_password@localhost:5432/mydatabase",
-        "STDIO_MODE": "true"
+        "POSTGRES_DSN": "postgresql://readonly_user:readonly_password@localhost:5432/mydatabase"
       }
     }
   }
@@ -120,7 +118,6 @@ Use `clients/stdio-local.json` — the agent handles the process lifecycle:
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `POSTGRES_DSN` | Yes | — | PostgreSQL connection string |
-| `STDIO_MODE` | No | `false` | Set `true` to force STDIO transport |
 | `DB_EXPLORER_MCP_PORT` | No | `8000` | HTTP port |
 | `DB_EXPLORER_MCP_PATH` | No | `/mcp` | HTTP path |
 | `PORT` | No | — | Platform-provided port (overrides `DB_EXPLORER_MCP_PORT`) |

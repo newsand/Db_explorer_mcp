@@ -1,11 +1,18 @@
 from __future__ import annotations
 
+import sys
+
 from .server import run_server
 
 
 def main() -> None:
-    """Run the DB Explorer MCP server over HTTP/SSE by default.
+    """Run the DB Explorer MCP server.
 
-    When `STDIO_MODE` is enabled it runs as a STDIO process for local MCP clients.
+    Defaults to streamable HTTP. Pass --stdio flag to run as a STDIO process.
+
+    Usage:
+        db-explorer-mcp           # HTTP/SSE on port 8000
+        db-explorer-mcp --stdio   # STDIO for local MCP clients
     """
-    run_server()
+    stdio_mode = "--stdio" in sys.argv
+    run_server(p_stdio_mode=stdio_mode)
