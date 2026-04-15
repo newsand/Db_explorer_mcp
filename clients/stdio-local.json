@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "db-explorer": {
+      "command": "uv",
+      "args": ["run", "db-explorer-mcp", "--stdio"],
+      "env": {
+        "POSTGRES_DSN": "postgresql://readonly_user:readonly_password@localhost:5432/mydatabase"
+      }
+    }
+  }
+}

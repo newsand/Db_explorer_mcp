@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "db-explorer": {
+      "transport": "streamable-http",
+      "url": "https://YOUR_DOMAIN/mcp"
+    }
+  }
+}
